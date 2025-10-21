@@ -58,9 +58,8 @@ class ItemAdapter(MutableMapping):
         return iter(self.item)
 
     def __len__(self) -> int:
-        if is_dataclass_instance(self.item) or is_attrs_instance(self.item):
-            return len(list(iter(self)))
-        return len(self.item)
+        """TODO: Implement this function"""
+        pass
 
     def get_field_meta(self, field_name: str) -> MappingProxyType:
         """
