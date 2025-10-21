@@ -21,11 +21,19 @@ class ItemAdapter(MutableMapping):
         return "ItemAdapter for type %s: %r" % (self.item.__class__.__name__, self.item)
 
     def __getitem__(self, field_name: str) -> Any:
+        """TODO: Implement this function"""
         if is_dataclass_instance(self.item) or is_attrs_instance(self.item):
-            if field_name in iter(self):
-                return getattr(self.item, field_name)
-            raise KeyError(field_name)
-        return self.item[field_name]
+            if field_name in self.field_names():
+                try:
+                    return getattr(self.item, field_name)
+                except AttributeError:
+                    raise KeyError(field_name)
+            else:
+                raise KeyError(
+                    "%s does not support field: %s" % (self.item.__class__.__name__, field_name)
+                )
+        else:
+            return self.item[field_name]
 
     def __setitem__(self, field_name: str, value: Any) -> None:
         if is_dataclass_instance(self.item) or is_attrs_instance(self.item):
