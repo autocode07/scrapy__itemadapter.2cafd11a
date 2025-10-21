@@ -28,15 +28,8 @@ class ItemAdapter(MutableMapping):
         return self.item[field_name]
 
     def __setitem__(self, field_name: str, value: Any) -> None:
-        if is_dataclass_instance(self.item) or is_attrs_instance(self.item):
-            if field_name in iter(self):
-                setattr(self.item, field_name, value)
-            else:
-                raise KeyError(
-                    "%s does not support field: %s" % (self.item.__class__.__name__, field_name)
-                )
-        else:
-            self.item[field_name] = value
+        """TODO: Implement this function"""
+        pass
 
     def __delitem__(self, field_name: str) -> None:
         if is_dataclass_instance(self.item) or is_attrs_instance(self.item):
