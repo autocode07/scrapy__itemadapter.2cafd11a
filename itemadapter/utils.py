@@ -32,18 +32,28 @@ def is_scrapy_item(obj: Any) -> bool:
     """
     Return True if the given object is a Scrapy item, False otherwise.
     """
-    try:
-        import scrapy
-    except ImportError:
+    # Check if the object has the characteristics of a Scrapy item
+    if not hasattr(obj, '__class__'):
         return False
-    if isinstance(obj, scrapy.item.Item):
+    
+    obj_class = obj.__class__
+    
+    # Check if it's a dict-like object with Scrapy item characteristics
+    if hasattr(obj_class, '__module__'):
+        module_name = obj_class.__module__
+        class_name = obj_class.__name__
+        
+        # Check if it's from a scrapy module or has Item in the name
+        if module_name and ('scrapy' in module_name.lower() or 'item' in class_name.lower()):
+            # Additional check: Scrapy items are dict-like
+            if hasattr(obj, 'keys') and hasattr(obj, 'values') and hasattr(obj, '__getitem__'):
+                return True
+    
+    # Check if it has scrapy.Item-like attributes
+    if hasattr(obj, 'fields') and hasattr(obj, '__getitem__') and hasattr(obj, '__setitem__'):
         return True
-    try:
-        # handle deprecated BaseItem
-        BaseItem = getattr(scrapy.item, "_BaseItem", scrapy.item.BaseItem)
-        return isinstance(obj, BaseItem)
-    except AttributeError:
-        return False
+    
+    return False
 
 
 def is_item(obj: Any) -> bool:
